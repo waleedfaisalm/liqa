@@ -41,4 +41,12 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
+# Render (and similar hosts) refuse to exec binaries carrying file capabilities
+# (setcap CAP_NET_BIND_SERVICE) -> "Operation not permitted". On a high port the
+# capability is not needed, so run a plain copy (cp does not copy xattrs).
+if [ "${PORT:-80}" -ge 1024 ]; then
+  cp "$(command -v frankenphp)" /tmp/frankenphp-nocap
+  chmod +x /tmp/frankenphp-nocap
+  exec /tmp/frankenphp-nocap run --config /etc/frankenphp/Caddyfile
+fi
 exec frankenphp run --config /etc/frankenphp/Caddyfile
